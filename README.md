@@ -1,7 +1,19 @@
 # Effektz
 
-Apply halftone, ASCII, dithering and other effects to images and video.
+Preview graphic effects such as halftone, ASCII and dithering on images or video.
 
 [Open Effektz](https://nazyurtal.github.io/effektz/)
 
-Open `index.html`, load a file and adjust the live preview. Export the current frame as PNG, JPG or SVG.
+## How to use
+
+1. Load a photo or video and choose an effect.
+2. Adjust the effect settings, then tune brightness, contrast and gamma.
+3. Keep the original colors or apply a solid color, gradient or custom palette.
+
+## Export
+
+Save the current frame as PNG, JPG or SVG. Video input produces a still image on export.
+
+## Run locally
+
+Download the repository and open `index.html` in a browser. No build step is required.
