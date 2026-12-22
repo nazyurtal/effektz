@@ -1,7 +1,5 @@
 # Effektz
 
-Apply visual effects to images and video in your browser, with a live preview.
+Apply halftone, ASCII, dithering and other effects to images and video.
 
-- Choose from 23 effects, including halftone, ASCII, dithering, and VHS.
-- Fine-tune color, brightness, and contrast, or start with a preset.
-- Export the result as PNG, JPG, or SVG.
+Open `index.html`, load a file and adjust the live preview. Export the current frame as PNG, JPG or SVG.

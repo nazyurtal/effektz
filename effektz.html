@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'; connect-src 'none'">
+
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Effektz</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -843,18 +846,37 @@
   buildSettingsPanel();
 
   // ---------- file loading ----------
+  let sourceURL = null;
+  function releaseSource(){
+    cancelAnimLoop();
+    img.onload = img.onerror = null;
+    video.onloadedmetadata = video.onerror = null;
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+    if (sourceURL) URL.revokeObjectURL(sourceURL);
+    sourceURL = null;
+  }
   function loadFile(file){
+    releaseSource();
+    downloadBtn.disabled = true;
+    srcW = srcH = 0;
+    img = new Image();
     const isVideo = file.type.startsWith('video/');
     sourceType = isVideo ? 'video' : 'image';
     currentFileName = file.name;
-    const url = URL.createObjectURL(file);
+    const url = sourceURL = URL.createObjectURL(file);
+    const failed = () => {
+      if (sourceURL !== url) return;
+      document.getElementById('clearBtn').click();
+      alert('Could not open this file. Try another image or video.');
+    };
     if (isVideo){
-      video.pause(); cancelAnimLoop();
+      video.onerror = failed;
       video.src = url;
       video.onloadedmetadata = () => { srcW = video.videoWidth; srcH = video.videoHeight; onSourceReady(); video.play(); startVideoLoop(); };
     } else {
-      cancelAnimLoop();
-      img = new Image();
+      img.onerror = failed;
       img.onload = () => { srcW = img.naturalWidth; srcH = img.naturalHeight; onSourceReady(); render(); };
       img.src = url;
     }
@@ -873,8 +895,7 @@
   }
 
   document.getElementById('clearBtn').addEventListener('click', () => {
-    cancelAnimLoop();
-    try { video.pause(); video.removeAttribute('src'); video.load(); } catch(e){}
+    releaseSource();
     img = new Image();
     srcW = 0; srcH = 0; sourceType = null; currentFileName = '';
     document.getElementById('fileInfo').style.display = 'none';
@@ -1044,6 +1065,7 @@
       link.download = 'effektz-' + Date.now() + '.svg';
       link.href = URL.createObjectURL(blob);
       link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 30000);
       return;
     }
 
